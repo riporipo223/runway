@@ -1,0 +1,2 @@
+-- Intentionally empty. Demo data must never share tables with real user records
+-- in production; add local-only sample rows here when the UI needs them.
