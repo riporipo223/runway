@@ -14,7 +14,7 @@ type SearchParams = PageProps<"/dashboard/transactions/new">["searchParams"];
 
 async function NewTransaction({ params }: { params: SearchParams }) {
   const { type, project } = await params;
-  const { categories, projects } = await getTransactionOptions();
+  const { categories, projects, obligations } = await getTransactionOptions();
   const today = todayInJakarta();
 
   return (
@@ -23,6 +23,7 @@ async function NewTransaction({ params }: { params: SearchParams }) {
         id={null}
         categories={categories}
         projects={projects}
+        obligations={obligations}
         today={today}
         initial={{
           type: type === "income" ? "income" : "expense",
@@ -30,6 +31,7 @@ async function NewTransaction({ params }: { params: SearchParams }) {
           date: today,
           categoryId: "",
           projectId: projects.find((p) => p.id === project)?.id ?? "",
+          obligationId: "",
           description: "",
         }}
       />

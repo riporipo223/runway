@@ -8,6 +8,7 @@ export const transactionSchema = z.object({
   date: pastDate,
   categoryId: uuid,
   projectId: optional(uuid),
+  obligationId: optional(uuid),
   description: optional(z.string().trim().max(500, "Maksimal 500 karakter.")),
 });
 

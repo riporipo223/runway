@@ -6,6 +6,8 @@ export type TransactionInput = {
   date: string;
   projectId: string | null;
   obligationId: string | null;
+  /** True for tax payments, which lower the tax reserve. */
+  isTax?: boolean;
 };
 
 export type ObligationInput = {
@@ -27,6 +29,10 @@ export type SettingsInput = {
   estimatedPersonalExpense: number | null;
   estimatedBusinessExpense: number | null;
   lookbackMonths: number;
+  taxReservePercent: number;
+  plannedMonthlySavings: number;
+  /** Months of expenses to keep untouched. */
+  safetyMonths: number;
 };
 
 export type SummaryInput = {
@@ -40,6 +46,10 @@ export type Runway = {
   /** null when there is not enough data to estimate. */
   months: number | null;
   monthlyBurn: number | null;
+  /** Active recurring obligations, per month. */
+  obligationsMonthly: number;
+  /** Burn beyond the obligations. */
+  otherMonthly: number;
   /** Where the non-obligation part of the burn comes from. */
   basis: "history" | "estimate" | null;
   historyMonths: number;
@@ -61,7 +71,18 @@ export type Summary = {
   outstanding: number;
   activeProjects: number;
   runway: Runway;
+  safeToSpend: SafeToSpend | null;
   monthly: MonthlyPoint[];
+};
+
+export type SafeToSpend = {
+  /** Negative when the reserves are larger than the balance. */
+  amount: number;
+  expenseReserve: number;
+  taxReserve: number;
+  savingsReserve: number;
+  yearIncome: number;
+  taxPaid: number;
 };
 
 const MONTHS_PER_PERIOD = { monthly: 1, quarterly: 3, yearly: 12 } as const;
@@ -167,8 +188,49 @@ function computeRunway(
   return {
     months: monthlyBurn ? Math.max(0, balance) / monthlyBurn : null,
     monthlyBurn,
+    obligationsMonthly: obligations,
+    otherMonthly: monthlyBurn === null ? 0 : monthlyBurn - obligations,
     basis,
     historyMonths,
+  };
+}
+
+/**
+ * Balance minus what should not be touched: some months of expenses, tax still
+ * to be set aside for this year's income, and this month's savings target.
+ * Expected payments are not counted until they arrive.
+ */
+function computeSafeToSpend(
+  input: SummaryInput,
+  balance: number,
+  runway: Runway,
+  today: string,
+): SafeToSpend | null {
+  if (runway.monthlyBurn === null) return null;
+
+  const { settings } = input;
+  const thisYear = input.transactions.filter(
+    (t) => t.date <= today && t.date.slice(0, 4) === today.slice(0, 4),
+  );
+  const yearIncome = totalOf(thisYear, "income");
+  const taxPaid = sum(
+    thisYear.filter((t) => t.type === "expense" && t.isTax).map((t) => t.amount),
+  );
+
+  const expenseReserve = runway.monthlyBurn * settings.safetyMonths;
+  const taxReserve = Math.max(
+    0,
+    Math.round((yearIncome * settings.taxReservePercent) / 100) - taxPaid,
+  );
+  const savingsReserve = settings.plannedMonthlySavings;
+
+  return {
+    amount: balance - expenseReserve - taxReserve - savingsReserve,
+    expenseReserve,
+    taxReserve,
+    savingsReserve,
+    yearIncome,
+    taxPaid,
   };
 }
 
@@ -230,6 +292,8 @@ export function computeSummary(
     today,
   );
 
+  const runway = computeRunway(input, balance, today);
+
   return {
     balance,
     monthIncome,
@@ -237,7 +301,8 @@ export function computeSummary(
     netCashFlow: monthIncome - monthExpense,
     outstanding,
     activeProjects: input.projects.filter((p) => p.status === "active").length,
-    runway: computeRunway(input, balance, today),
+    runway,
+    safeToSpend: computeSafeToSpend(input, balance, runway, today),
     monthly,
   };
 }

@@ -15,6 +15,7 @@ export function TransactionForm({
   id,
   categories,
   projects,
+  obligations,
   initial,
   today,
   linkedToPayment = false,
@@ -22,12 +23,14 @@ export function TransactionForm({
   id: string | null;
   categories: { id: string; name: string; type: TransactionType }[];
   projects: { id: string; name: string }[];
+  obligations: { id: string; name: string }[];
   initial: {
     type: TransactionType;
     amount: string;
     date: string;
     categoryId: string;
     projectId: string;
+    obligationId: string;
     description: string;
   };
   today: string;
@@ -98,6 +101,21 @@ export function TransactionForm({
           </option>
         ))}
       </SelectField>
+      {type === "expense" && obligations.length > 0 && (
+        <SelectField
+          name="obligationId"
+          label="Bayar kewajiban rutin (opsional)"
+          defaultValue={initial.obligationId}
+          errors={errors?.obligationId}
+        >
+          <option value="">Bukan kewajiban rutin</option>
+          {obligations.map((o) => (
+            <option key={o.id} value={o.id}>
+              {o.name}
+            </option>
+          ))}
+        </SelectField>
+      )}
       {linkedToPayment && (
         <>
           {/* Disabled controls are not submitted. */}

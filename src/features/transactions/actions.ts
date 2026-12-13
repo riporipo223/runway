@@ -17,6 +17,7 @@ const FIELDS = [
   "date",
   "categoryId",
   "projectId",
+  "obligationId",
   "description",
 ] as const;
 
@@ -35,11 +36,14 @@ export async function saveTransaction(
   const supabase = await createClient();
   const { type, amount, date, categoryId, projectId, description } =
     parsed.data;
+  // Only expenses can settle a recurring obligation.
+  const obligationId = type === "expense" ? parsed.data.obligationId : null;
   const common = {
     amount,
     transaction_date: date,
     category_id: categoryId,
     description,
+    recurring_obligation_id: obligationId,
   };
 
   let error;

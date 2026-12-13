@@ -19,6 +19,9 @@ export async function updateFinanceSettings(
     "openingBalanceDate",
     "estimatedPersonalExpense",
     "estimatedBusinessExpense",
+    "taxReservePercent",
+    "plannedMonthlySavings",
+    "safetyMonths",
   ]);
   const parsed = financeSchema.safeParse(values);
   if (!parsed.success) {
@@ -33,6 +36,9 @@ export async function updateFinanceSettings(
       opening_balance_date: parsed.data.openingBalanceDate,
       estimated_monthly_personal_expense: parsed.data.estimatedPersonalExpense,
       estimated_monthly_business_expense: parsed.data.estimatedBusinessExpense,
+      tax_reserve_percent: parsed.data.taxReservePercent,
+      planned_monthly_savings: parsed.data.plannedMonthlySavings,
+      safety_months: parsed.data.safetyMonths,
     })
     .eq("user_id", user.id)
     .select("user_id")

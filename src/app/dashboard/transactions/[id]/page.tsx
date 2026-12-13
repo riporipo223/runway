@@ -19,7 +19,7 @@ type Params = PageProps<"/dashboard/transactions/[id]">["params"];
 
 async function EditTransaction({ params }: { params: Params }) {
   const { id } = await params;
-  const [transaction, { categories, projects }] = await Promise.all([
+  const [transaction, { categories, projects, obligations }] = await Promise.all([
     getTransaction(id),
     getTransactionOptions(),
   ]);
@@ -30,6 +30,7 @@ async function EditTransaction({ params }: { params: Params }) {
         id={transaction.id}
         categories={categories}
         projects={projects}
+        obligations={obligations}
         today={todayInJakarta()}
         linkedToPayment={transaction.project_payment_id !== null}
         initial={{
@@ -38,6 +39,7 @@ async function EditTransaction({ params }: { params: Params }) {
           date: transaction.transaction_date,
           categoryId: transaction.category_id,
           projectId: transaction.project_id ?? "",
+          obligationId: transaction.recurring_obligation_id ?? "",
           description: transaction.description ?? "",
         }}
       />

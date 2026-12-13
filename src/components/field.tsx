@@ -9,14 +9,20 @@ type FieldProps = ComponentProps<typeof Input> & {
   errors?: string[];
 };
 
-export function Field({ name, label, errors, ...props }: FieldProps) {
-  const errorId = `${name}-error`;
+export function Field({
+  name,
+  label,
+  errors,
+  id = name,
+  ...props
+}: FieldProps) {
+  const errorId = `${id}-error`;
 
   return (
     <div className="grid gap-2">
-      <Label htmlFor={name}>{label}</Label>
+      <Label htmlFor={id}>{label}</Label>
       <Input
-        id={name}
+        id={id}
         name={name}
         aria-invalid={errors ? true : undefined}
         aria-describedby={errors ? errorId : undefined}

@@ -9,6 +9,7 @@ const transaction = {
   date: "2026-01-02",
   categoryId: "00000000-0000-0000-0000-000000000001",
   projectId: "",
+  obligationId: "",
   description: "",
 };
 

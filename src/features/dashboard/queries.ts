@@ -14,7 +14,7 @@ export async function getSummaryInput(): Promise<SummaryInput> {
     supabase
       .from("transactions")
       .select(
-        "type, amount, transaction_date, project_id, recurring_obligation_id",
+        "type, amount, transaction_date, project_id, recurring_obligation_id, category:transaction_categories!transactions_category_id_type_user_id_fkey(name)",
       )
       .order("id")
       .range(from, to),
@@ -25,6 +25,8 @@ export async function getSummaryInput(): Promise<SummaryInput> {
     date: row.transaction_date,
     projectId: row.project_id,
     obligationId: row.recurring_obligation_id,
+    // Matches the default category created at signup.
+    isTax: row.category?.name === "Pajak",
   }));
 
   const [settings, projects, obligations] = await Promise.all([
@@ -56,6 +58,9 @@ export async function getSummaryInput(): Promise<SummaryInput> {
       estimatedBusinessExpense:
         settings.data.estimated_monthly_business_expense,
       lookbackMonths: settings.data.runway_lookback_months,
+      taxReservePercent: settings.data.tax_reserve_percent,
+      plannedMonthlySavings: settings.data.planned_monthly_savings,
+      safetyMonths: settings.data.safety_months,
     },
   };
 }

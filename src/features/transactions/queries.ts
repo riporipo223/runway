@@ -14,16 +14,21 @@ export const PAGE_SIZE = 50;
 export async function getTransactionOptions() {
   await requireUser();
   const supabase = await createClient();
-  const [categories, projects] = await Promise.all([
+  const [categories, projects, obligations] = await Promise.all([
     supabase.from("transaction_categories").select("id, name, type").order("name"),
     supabase.from("projects").select("id, name").order("name"),
+    supabase.from("recurring_obligations").select("id, name").order("name"),
   ]);
-  const error = categories.error ?? projects.error;
-  if (error || !categories.data || !projects.data) {
+  const error = categories.error ?? projects.error ?? obligations.error;
+  if (error || !categories.data || !projects.data || !obligations.data) {
     throw new Error(`options query failed: ${error?.code}`);
   }
 
-  return { categories: categories.data, projects: projects.data };
+  return {
+    categories: categories.data,
+    projects: projects.data,
+    obligations: obligations.data,
+  };
 }
 
 export async function listTransactions(filters: TransactionFilters) {

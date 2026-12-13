@@ -35,6 +35,9 @@ const input = (overrides: Partial<SummaryInput> = {}): SummaryInput => ({
     estimatedPersonalExpense: null,
     estimatedBusinessExpense: null,
     lookbackMonths: 3,
+    taxReservePercent: 0,
+    plannedMonthlySavings: 0,
+    safetyMonths: 3,
   },
   ...overrides,
 });
@@ -197,5 +200,39 @@ describe("projectTotals", () => {
       profit: 250,
       outstanding: 600,
     });
+  });
+});
+
+describe("safe to spend", () => {
+  it("keeps expense, tax and savings reserves aside", () => {
+    const { safeToSpend } = computeSummary(
+      input({
+        settings: {
+          ...input().settings,
+          openingBalance: 10_000,
+          estimatedPersonalExpense: 1000,
+          taxReservePercent: 10,
+          plannedMonthlySavings: 500,
+        },
+        transactions: [
+          tx("income", 5000, "2026-04-02"),
+          tx("expense", 200, "2026-04-03", { isTax: true }),
+          // Last year's income does not need this year's reserve.
+          tx("income", 7000, "2025-12-31"),
+        ],
+      }),
+      TODAY,
+    );
+
+    expect(safeToSpend).toMatchObject({
+      expenseReserve: 3000,
+      taxReserve: 300,
+      savingsReserve: 500,
+      amount: 14_800 - 3800,
+    });
+  });
+
+  it("is unknown without a spending figure", () => {
+    expect(computeSummary(input(), TODAY).safeToSpend).toBeNull();
   });
 });

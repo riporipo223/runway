@@ -9,6 +9,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { todayInJakarta } from "@/domain/dates";
+import { ObligationList } from "@/features/obligations/obligation-list";
 import { ProfileForm } from "@/features/profile/profile-form";
 import { getProfile } from "@/features/profile/queries";
 import { FinanceForm } from "@/features/settings/finance-form";
@@ -62,6 +63,9 @@ async function FinanceCard() {
             estimatedBusinessExpense: amount(
               settings.estimated_monthly_business_expense,
             ),
+            taxReservePercent: String(settings.tax_reserve_percent).replace(".", ","),
+            plannedMonthlySavings: amount(settings.planned_monthly_savings),
+            safetyMonths: String(settings.safety_months),
           }}
         />
       </CardContent>
@@ -78,6 +82,9 @@ export default function SettingsPage() {
       </Suspense>
       <Suspense fallback={<p className="text-muted-foreground">Memuat keuangan…</p>}>
         <FinanceCard />
+      </Suspense>
+      <Suspense fallback={<p className="text-muted-foreground">Memuat kewajiban…</p>}>
+        <ObligationList />
       </Suspense>
     </div>
   );

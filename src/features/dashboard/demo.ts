@@ -45,6 +45,9 @@ export function demoSummaryInput(today: string): SummaryInput {
       estimatedPersonalExpense: null,
       estimatedBusinessExpense: null,
       lookbackMonths: 3,
+      taxReservePercent: 2.5,
+      plannedMonthlySavings: 1_000_000,
+      safetyMonths: 3,
     },
   };
 }

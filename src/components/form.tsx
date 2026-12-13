@@ -55,19 +55,20 @@ export function SelectField({
   label,
   errors,
   className,
+  id = name,
   ...props
 }: ComponentProps<"select"> & {
   name: string;
   label: string;
   errors?: string[];
 }) {
-  const errorId = `${name}-error`;
+  const errorId = `${id}-error`;
 
   return (
     <div className="grid gap-2">
-      <Label htmlFor={name}>{label}</Label>
+      <Label htmlFor={id}>{label}</Label>
       <select
-        id={name}
+        id={id}
         name={name}
         className={cn(selectClassName, className)}
         aria-invalid={errors ? true : undefined}

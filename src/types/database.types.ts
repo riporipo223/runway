@@ -25,14 +25,14 @@ export type Database = {
           Tables: {
             "financial_settings": {
                   Row: {
-                    "created_at": string,"estimated_monthly_business_expense": number | null,"estimated_monthly_personal_expense": number | null,"opening_balance": number,"opening_balance_date": string,"planned_monthly_savings": number,"runway_lookback_months": number,"tax_reserve_percent": number,"updated_at": string,"user_id": string
+                    "created_at": string,"estimated_monthly_business_expense": number | null,"estimated_monthly_personal_expense": number | null,"opening_balance": number,"opening_balance_date": string,"planned_monthly_savings": number,"runway_lookback_months": number,"safety_months": number,"tax_reserve_percent": number,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"estimated_monthly_business_expense"?: number | null,"estimated_monthly_personal_expense"?: number | null,"opening_balance"?: number,"opening_balance_date"?: string,"planned_monthly_savings"?: number,"runway_lookback_months"?: number,"tax_reserve_percent"?: number,"updated_at"?: string,"user_id": string
+                    "created_at"?: string,"estimated_monthly_business_expense"?: number | null,"estimated_monthly_personal_expense"?: number | null,"opening_balance"?: number,"opening_balance_date"?: string,"planned_monthly_savings"?: number,"runway_lookback_months"?: number,"safety_months"?: number,"tax_reserve_percent"?: number,"updated_at"?: string,"user_id": string
                   }
                   Update: {
-                    "created_at"?: string,"estimated_monthly_business_expense"?: number | null,"estimated_monthly_personal_expense"?: number | null,"opening_balance"?: number,"opening_balance_date"?: string,"planned_monthly_savings"?: number,"runway_lookback_months"?: number,"tax_reserve_percent"?: number,"updated_at"?: string,"user_id"?: string
+                    "created_at"?: string,"estimated_monthly_business_expense"?: number | null,"estimated_monthly_personal_expense"?: number | null,"opening_balance"?: number,"opening_balance_date"?: string,"planned_monthly_savings"?: number,"runway_lookback_months"?: number,"safety_months"?: number,"tax_reserve_percent"?: number,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     

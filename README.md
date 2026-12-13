@@ -1,7 +1,7 @@
 # Runway
 
-Financial runway and income forecasting for freelancers. Foundation, authentication, the dashboard, transactions, projects and cash flow are
-in place. Forecasting and subscriptions come next.
+Financial runway and income forecasting for freelancers. Foundation, authentication, the dashboard, transactions, projects, cash flow and
+forecasting are in place. Subscriptions come next.
 `/dashboard?demo=1` shows invented sample figures that are never stored.
 
 ## Setup
@@ -69,7 +69,12 @@ supabase         migrations and database tests
 - Balance = opening balance + income - expenses. It is never stored.
 - A project payment is received when an income transaction points at it.
   Received and outstanding amounts are computed from those transactions.
-- Runway (Phase 5): active recurring obligations plus the average of other expenses
-  over the lookback window. Transactions linked to an obligation are left out of
-  the average so nothing is counted twice.
+- Runway: active recurring obligations plus the average of other expenses over the
+  lookback window. Transactions linked to an obligation are left out of the
+  average so nothing is counted twice.
+- Safe to spend: balance, minus `safety_months` of expenses, minus the tax reserve
+  (percentage of this year's income less the "Pajak" category already paid), minus
+  one month's savings target. Unpaid project payments are not counted.
+- Forecast: twelve months from next month. "Usual income" is the recent monthly
+  average. With scheduled payments on, a month gets the larger of the two, never both.
 - Users can read their subscription but cannot change it. Only trusted server code can.

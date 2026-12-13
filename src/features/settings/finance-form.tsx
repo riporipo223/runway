@@ -16,6 +16,9 @@ export function FinanceForm({
     openingBalanceDate: string;
     estimatedPersonalExpense: string;
     estimatedBusinessExpense: string;
+    taxReservePercent: string;
+    plannedMonthlySavings: string;
+    safetyMonths: string;
   };
   today: string;
 }) {
@@ -31,6 +34,13 @@ export function FinanceForm({
       <p className="text-xs text-muted-foreground">
         Perkiraan dipakai untuk runway selama riwayat transaksi belum mencapai
         satu bulan penuh.
+      </p>
+      <Field name="safetyMonths" label="Dana cadangan (bulan pengeluaran)" inputMode="numeric" defaultValue={initial.safetyMonths} errors={errors?.safetyMonths} />
+      <Field name="taxReservePercent" label="Cadangan pajak (% dari pemasukan)" inputMode="decimal" defaultValue={initial.taxReservePercent} errors={errors?.taxReservePercent} />
+      <Field name="plannedMonthlySavings" label="Target tabungan per bulan (Rp)" inputMode="numeric" defaultValue={initial.plannedMonthlySavings} errors={errors?.plannedMonthlySavings} />
+      <p className="text-xs text-muted-foreground">
+        Tiga isian terakhir dipakai untuk menghitung dana yang aman dipakai.
+        Sesuaikan persen pajak dengan kondisi Anda.
       </p>
       <FormMessage state={state} />
       <Button type="submit" disabled={pending} className="justify-self-start">
