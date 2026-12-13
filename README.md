@@ -1,6 +1,6 @@
 # Runway
 
-Financial runway and income forecasting for freelancers. Phase 1 (foundation) is in place.
+Financial runway and income forecasting for freelancers. Foundation and authentication are in place.
 
 ## Setup
 
@@ -24,9 +24,11 @@ remove `"credsStore": "desktop"` from `~/.docker/config.json`.
 2. `npx supabase login`
 3. `npx supabase link --project-ref <ref>`
 4. `npx supabase db push`
-5. In Authentication > URL Configuration, set the site URL to your domain.
+5. In Authentication > URL Configuration, set the site URL to your domain and add
+   `https://<your-domain>/auth/confirm` to the redirect URLs.
 6. In Authentication, set the minimum password length to 8 and choose whether to require email confirmation.
-7. Put the project URL and publishable key into the Vercel environment variables.
+7. Put the project URL, publishable key and `NEXT_PUBLIC_SITE_URL` (your domain)
+   into the Vercel environment variables.
 
 `supabase db push` applies migrations only. It does not apply `supabase/config.jsonc` auth settings.
 
@@ -50,6 +52,14 @@ src/domain       pure financial calculations, no React or database access
 src/lib          Supabase clients, environment, formatting
 supabase         migrations and database tests
 ```
+
+## Authentication
+
+- `src/proxy.ts` refreshes the session and redirects visitors away from `/dashboard`.
+- Every page and action that reads user data also calls `requireUser()`.
+- The default confirmation email must be opened in the same browser used to register.
+  For other devices, point the email template at
+  `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email`.
 
 ## Data rules
 

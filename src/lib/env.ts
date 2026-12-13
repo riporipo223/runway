@@ -14,3 +14,9 @@ export function getPublicEnv() {
       process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
   });
 }
+
+/** Public origin of the app, used in links sent by email. */
+export function getSiteUrl() {
+  const value = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+  return z.url().parse(value).replace(/\/$/, "");
+}
