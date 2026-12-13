@@ -37,6 +37,20 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"payment_events": {
+                  Row: {
+                    "event_id": string,"occurred_at": string,"provider": string,"received_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "event_id": string,"occurred_at": string,"provider": string,"received_at"?: string
+                  }
+                  Update: {
+                    "event_id"?: string,"occurred_at"?: string,"provider"?: string,"received_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"profiles": {
                   Row: {
                     "created_at": string,"full_name": string | null,"profession": string | null,"updated_at": string,"user_id": string
@@ -107,14 +121,14 @@ isOneToOne: false
                   ]
                 },"subscriptions": {
                   Row: {
-                    "created_at": string,"current_period_end": string | null,"plan": Database["public"]['Enums']["subscription_plan"],"provider": string | null,"provider_subscription_id": string | null,"status": Database["public"]['Enums']["subscription_status"],"updated_at": string,"user_id": string
+                    "created_at": string,"current_period_end": string | null,"last_event_at": string | null,"plan": Database["public"]['Enums']["subscription_plan"],"provider": string | null,"provider_subscription_id": string | null,"status": Database["public"]['Enums']["subscription_status"],"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"current_period_end"?: string | null,"plan"?: Database["public"]['Enums']["subscription_plan"],"provider"?: string | null,"provider_subscription_id"?: string | null,"status"?: Database["public"]['Enums']["subscription_status"],"updated_at"?: string,"user_id": string
+                    "created_at"?: string,"current_period_end"?: string | null,"last_event_at"?: string | null,"plan"?: Database["public"]['Enums']["subscription_plan"],"provider"?: string | null,"provider_subscription_id"?: string | null,"status"?: Database["public"]['Enums']["subscription_status"],"updated_at"?: string,"user_id": string
                   }
                   Update: {
-                    "created_at"?: string,"current_period_end"?: string | null,"plan"?: Database["public"]['Enums']["subscription_plan"],"provider"?: string | null,"provider_subscription_id"?: string | null,"status"?: Database["public"]['Enums']["subscription_status"],"updated_at"?: string,"user_id"?: string
+                    "created_at"?: string,"current_period_end"?: string | null,"last_event_at"?: string | null,"plan"?: Database["public"]['Enums']["subscription_plan"],"provider"?: string | null,"provider_subscription_id"?: string | null,"status"?: Database["public"]['Enums']["subscription_status"],"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     
@@ -177,7 +191,9 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            [_ in never]: never
+            "apply_subscription_event":
+{ Args: { "p_current_period_end"?: string,"p_event_id": string,"p_occurred_at": string,"p_plan": Database["public"]['Enums']["subscription_plan"],"p_provider": string,"p_provider_subscription_id"?: string,"p_status": Database["public"]['Enums']["subscription_status"],"p_user_id": string }; Returns: string
+                           }
           }
           Enums: {
             "expense_scope": "personal"|"business","payment_kind": "deposit"|"milestone"|"final","project_status": "prospect"|"active"|"on_hold"|"completed"|"cancelled","recurrence_frequency": "monthly"|"quarterly"|"yearly","subscription_plan": "free"|"pro","subscription_status": "active"|"trialing"|"past_due"|"canceled"|"expired","transaction_type": "income"|"expense"

@@ -1,7 +1,7 @@
 # Runway
 
-Financial runway and income forecasting for freelancers. Foundation, authentication, the dashboard, transactions, projects, cash flow and
-forecasting are in place. Subscriptions come next.
+Financial runway and income forecasting for freelancers. Foundation, authentication, the dashboard, transactions, projects, cash flow,
+forecasting and the subscription structure are in place. Payments are not connected.
 `/dashboard?demo=1` shows invented sample figures that are never stored.
 
 ## Setup
@@ -78,3 +78,14 @@ supabase         migrations and database tests
 - Forecast: twelve months from next month. "Usual income" is the recent monthly
   average. With scheduled payments on, a month gets the larger of the two, never both.
 - Users can read their subscription but cannot change it. Only trusted server code can.
+
+## Subscriptions and payments
+
+Both plans include every feature. Limits belong in `src/domain/entitlements.ts`;
+check `effectivePlan` on the server wherever a limit applies.
+
+`POST /api/webhooks/scalev` answers 503 until `src/features/billing/scalev.ts`
+verifies Scalev's signature. Verified events go through the
+`apply_subscription_event` database function, which ignores repeated and older
+events. A success page or anything sent by the browser never changes a plan.
+The webhook needs `SUPABASE_SECRET_KEY` on the server.
