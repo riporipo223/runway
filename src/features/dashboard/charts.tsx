@@ -41,7 +41,7 @@ const tooltip = (
   />
 );
 
-const axes = (
+const axes = (withYear: boolean) => (
   <>
     <CartesianGrid vertical={false} />
     <XAxis
@@ -49,7 +49,11 @@ const axes = (
       tickLine={false}
       axisLine={false}
       tickMargin={8}
-      tickFormatter={(month: string) => formatMonth(month).slice(0, 3)}
+      tickFormatter={(month: string) => {
+        const [name, year] = formatMonth(month).split(" ");
+        // Month names repeat in ranges longer than a year.
+        return withYear ? `${name} ${year.slice(2)}` : name;
+      }}
     />
     <YAxis
       width={56}
@@ -60,9 +64,27 @@ const axes = (
   </>
 );
 
-export function DashboardCharts({ monthly }: { monthly: MonthlyPoint[] }) {
+export function DashboardCharts({
+  monthly,
+  tableOpen = false,
+}: {
+  monthly: MonthlyPoint[];
+  tableOpen?: boolean;
+}) {
+  const withYear = monthly.length > 12;
+  // Change against the previous month in the range.
+  const change = (index: number) => {
+    const current = monthly[index].balance;
+    const previous = monthly[index - 1]?.balance;
+    return current === null || previous === null || previous === undefined
+      ? null
+      : current - previous;
+  };
+  const money = (value: number | null) =>
+    value === null ? "-" : formatRupiah(value);
+
   return (
-    <div className="grid gap-4 xl:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
       <Card>
         <CardHeader>
           <CardTitle>Pemasukan vs pengeluaran</CardTitle>
@@ -70,7 +92,7 @@ export function DashboardCharts({ monthly }: { monthly: MonthlyPoint[] }) {
         <CardContent>
           <ChartContainer config={config} className="aspect-auto h-64 w-full">
             <BarChart accessibilityLayer data={monthly} barGap={2}>
-              {axes}
+              {axes(withYear)}
               <ChartTooltip content={tooltip} />
               <ChartLegend itemSorter={null} content={<ChartLegendContent />} />
               <Bar dataKey="income" fill="var(--color-income)" radius={[4, 4, 0, 0]} maxBarSize={24} isAnimationActive={false} />
@@ -86,7 +108,7 @@ export function DashboardCharts({ monthly }: { monthly: MonthlyPoint[] }) {
         <CardContent>
           <ChartContainer config={config} className="aspect-auto h-64 w-full">
             <LineChart accessibilityLayer data={monthly}>
-              {axes}
+              {axes(withYear)}
               <ChartTooltip content={tooltip} />
               <Line
                 dataKey="balance"
@@ -99,7 +121,7 @@ export function DashboardCharts({ monthly }: { monthly: MonthlyPoint[] }) {
           </ChartContainer>
         </CardContent>
       </Card>
-      <details className="text-sm xl:col-span-2">
+      <details open={tableOpen} className="text-sm xl:col-span-2">
         <summary className="cursor-pointer text-muted-foreground">
           Lihat angka dalam tabel
         </summary>
@@ -110,18 +132,20 @@ export function DashboardCharts({ monthly }: { monthly: MonthlyPoint[] }) {
                 <th className="py-1 text-left font-medium">Bulan</th>
                 <th className="pl-4 font-medium">Pemasukan</th>
                 <th className="pl-4 font-medium">Pengeluaran</th>
-                <th className="pl-4 font-medium">Saldo</th>
+                <th className="pl-4 font-medium">Bersih</th>
+                <th className="pl-4 font-medium">Saldo akhir</th>
+                <th className="pl-4 font-medium">Perubahan saldo</th>
               </tr>
             </thead>
             <tbody>
-              {monthly.map((point) => (
-                <tr key={point.month} className="border-t">
+              {monthly.map((point, index) => (
+                <tr key={point.month} className="border-t whitespace-nowrap">
                   <td className="py-1 text-left">{formatMonth(point.month)}</td>
                   <td className="pl-4">{formatRupiah(point.income)}</td>
                   <td className="pl-4">{formatRupiah(point.expense)}</td>
-                  <td className="pl-4">
-                    {point.balance === null ? "-" : formatRupiah(point.balance)}
-                  </td>
+                  <td className="pl-4">{formatRupiah(point.income - point.expense)}</td>
+                  <td className="pl-4">{money(point.balance)}</td>
+                  <td className="pl-4">{money(change(index))}</td>
                 </tr>
               ))}
             </tbody>

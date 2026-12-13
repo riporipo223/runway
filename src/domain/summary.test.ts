@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import { addMonths, monthsBetween, todayInJakarta } from "./dates";
 import {
   computeSummary,
+  monthlySeries,
+  projectTotals,
   type SummaryInput,
   type TransactionInput,
 } from "./summary";
@@ -157,5 +159,43 @@ describe("computeSummary", () => {
     ]);
     expect(monthly[1].balance).toBeNull();
     expect(monthly[2].balance).toBe(0);
+  });
+});
+
+describe("monthlySeries", () => {
+  it("carries the balance across a custom range", () => {
+    const series = monthlySeries(
+      input({
+        transactions: [
+          tx("income", 500, "2026-01-10"),
+          tx("expense", 200, "2026-02-10"),
+        ],
+      }),
+      "2026-01",
+      "2026-03",
+      TODAY,
+    );
+
+    expect(series.map((m) => m.balance)).toEqual([500, 300, 300]);
+  });
+});
+
+describe("projectTotals", () => {
+  it("separates received money from project costs", () => {
+    const totals = projectTotals(
+      { id: "a", value: 1000, status: "active" },
+      [
+        tx("income", 400, "2026-03-01", { projectId: "a" }),
+        tx("expense", 150, "2026-03-02", { projectId: "a" }),
+        tx("income", 999, "2026-03-02", { projectId: "b" }),
+      ],
+    );
+
+    expect(totals).toEqual({
+      received: 400,
+      expense: 150,
+      profit: 250,
+      outstanding: 600,
+    });
   });
 });

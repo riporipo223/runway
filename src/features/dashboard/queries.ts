@@ -2,39 +2,30 @@ import "server-only";
 
 import { requireUser } from "@/features/auth/session";
 import type { SummaryInput, TransactionInput } from "@/domain/summary";
+import { fetchAll } from "@/lib/supabase/fetch-all";
 import { createClient } from "@/lib/supabase/server";
-
-// Matches max_rows in supabase/config.jsonc and the hosted default.
-const PAGE_SIZE = 1000;
 
 /** The signed-in user's records, limited by Row Level Security. */
 export async function getSummaryInput(): Promise<SummaryInput> {
   await requireUser();
   const supabase = await createClient();
 
-  // Read every page: a truncated list would silently give a wrong balance.
-  const transactions: TransactionInput[] = [];
-  for (let from = 0; ; from += PAGE_SIZE) {
-    const { data, error } = await supabase
+  const rows = await fetchAll("transactions", (from, to) =>
+    supabase
       .from("transactions")
       .select(
         "type, amount, transaction_date, project_id, recurring_obligation_id",
       )
       .order("id")
-      .range(from, from + PAGE_SIZE - 1);
-    if (error) throw new Error(`transactions query failed: ${error.code}`);
-
-    for (const row of data) {
-      transactions.push({
-        type: row.type,
-        amount: row.amount,
-        date: row.transaction_date,
-        projectId: row.project_id,
-        obligationId: row.recurring_obligation_id,
-      });
-    }
-    if (data.length < PAGE_SIZE) break;
-  }
+      .range(from, to),
+  );
+  const transactions: TransactionInput[] = rows.map((row) => ({
+    type: row.type,
+    amount: row.amount,
+    date: row.transaction_date,
+    projectId: row.project_id,
+    obligationId: row.recurring_obligation_id,
+  }));
 
   const [settings, projects, obligations] = await Promise.all([
     supabase.from("financial_settings").select("*").single(),

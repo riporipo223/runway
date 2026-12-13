@@ -55,12 +55,20 @@ async function Overview({ params }: { params: SearchParams }) {
           </CardHeader>
           <CardContent className="grid justify-items-start gap-4 text-sm text-muted-foreground">
             <p>
-              Pencatatan transaksi dan proyek segera hadir. Sementara itu, Anda
-              bisa melihat contoh tampilan dasbor.
+              Mulai dengan mengisi saldo awal, lalu catat transaksi atau
+              tambahkan proyek.
             </p>
-            <Button asChild variant="outline">
-              <Link href="/dashboard?demo=1">Lihat data contoh</Link>
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button asChild>
+                <Link href="/dashboard/settings">Isi saldo awal</Link>
+              </Button>
+              <Button asChild variant="outline">
+                <Link href="/dashboard/transactions/new">Tambah transaksi</Link>
+              </Button>
+              <Button asChild variant="ghost">
+                <Link href="/dashboard?demo=1">Lihat data contoh</Link>
+              </Button>
+            </div>
           </CardContent>
         </Card>
       ) : (
@@ -87,7 +95,7 @@ export default function DashboardPage({
   searchParams,
 }: PageProps<"/dashboard">) {
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-1 gap-4">
       <Suspense fallback={<OverviewSkeleton />}>
         <Overview params={searchParams} />
       </Suspense>

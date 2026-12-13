@@ -84,6 +84,25 @@ function balanceAt(input: SummaryInput, until: string): number {
   );
 }
 
+/** Money received, spent and still owed for one project. */
+export function projectTotals(
+  project: { id: string; value: number; status: ProjectInput["status"] },
+  transactions: TransactionInput[],
+) {
+  const own = transactions.filter((t) => t.projectId === project.id);
+  const received = totalOf(own, "income");
+  const expense = totalOf(own, "expense");
+  const owed =
+    project.status !== "prospect" && project.status !== "cancelled";
+
+  return {
+    received,
+    expense,
+    profit: received - expense,
+    outstanding: owed ? Math.max(0, project.value - received) : 0,
+  };
+}
+
 /**
  * Burn = active obligations + average of the other expenses over the last full
  * months. Without history, the user's estimate is used instead; it describes
@@ -153,6 +172,35 @@ function computeRunway(
   };
 }
 
+/** One point per month from `fromMonth` to `toMonth`, never past today. */
+export function monthlySeries(
+  input: SummaryInput,
+  fromMonth: string,
+  toMonth: string,
+  today: string,
+): MonthlyPoint[] {
+  const currentMonth = monthOf(today);
+  const openingMonth = monthOf(input.settings.openingBalanceDate);
+  const past = input.transactions.filter((t) => t.date <= today);
+
+  return Array.from(
+    { length: monthsBetween(fromMonth, toMonth) + 1 },
+    (_, index) => {
+      const month = addMonths(fromMonth, index);
+      const transactions = past.filter((t) => monthOf(t.date) === month);
+      // "-31" sorts after every real day of the month.
+      const until = month >= currentMonth ? today : `${month}-31`;
+
+      return {
+        month,
+        income: totalOf(transactions, "income"),
+        expense: totalOf(transactions, "expense"),
+        balance: month < openingMonth ? null : balanceAt(input, until),
+      };
+    },
+  );
+}
+
 export function computeSummary(
   input: SummaryInput,
   today: string,
@@ -172,29 +220,15 @@ export function computeSummary(
   const outstanding = sum(
     input.projects
       .filter((p) => p.status !== "prospect" && p.status !== "cancelled")
-      .map((p) => {
-        const received = totalOf(
-          past.filter((t) => t.projectId === p.id),
-          "income",
-        );
-        return Math.max(0, p.value - received);
-      }),
+      .map((p) => projectTotals(p, past).outstanding),
   );
 
-  const openingMonth = monthOf(input.settings.openingBalanceDate);
-  const monthly = Array.from({ length: chartMonths }, (_, index) => {
-    const month = addMonths(currentMonth, index - chartMonths + 1);
-    const transactions = inMonth(month);
-    // "-31" sorts after every real day of the month.
-    const until = month === currentMonth ? today : `${month}-31`;
-
-    return {
-      month,
-      income: totalOf(transactions, "income"),
-      expense: totalOf(transactions, "expense"),
-      balance: month < openingMonth ? null : balanceAt(input, until),
-    };
-  });
+  const monthly = monthlySeries(
+    input,
+    addMonths(currentMonth, 1 - chartMonths),
+    currentMonth,
+    today,
+  );
 
   return {
     balance,

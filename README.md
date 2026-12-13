@@ -1,6 +1,7 @@
 # Runway
 
-Financial runway and income forecasting for freelancers. Foundation, authentication and the dashboard are in place. Data entry comes next.
+Financial runway and income forecasting for freelancers. Foundation, authentication, the dashboard, transactions, projects and cash flow are
+in place. Forecasting and subscriptions come next.
 `/dashboard?demo=1` shows invented sample figures that are never stored.
 
 ## Setup

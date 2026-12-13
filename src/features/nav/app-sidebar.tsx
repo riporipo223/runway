@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Suspense } from "react";
 
 import {
   Sidebar,
@@ -38,10 +39,41 @@ const items = [
   { href: "/dashboard/settings", label: "Pengaturan", icon: Settings },
 ] as const;
 
-export function AppSidebar() {
-  const pathname = usePathname();
+function NavMenu({ pathname }: { pathname: string | null }) {
   const { setOpenMobile } = useSidebar();
 
+  return (
+    <SidebarMenu>
+      {items.map(({ href, label, icon: Icon }) => {
+        // Detail pages keep their section highlighted.
+        const active =
+          pathname === href ||
+          (href !== "/dashboard" && Boolean(pathname?.startsWith(`${href}/`)));
+
+        return (
+          <SidebarMenuItem key={href}>
+            <SidebarMenuButton asChild isActive={active} tooltip={label}>
+              <Link
+                href={href}
+                aria-current={active ? "page" : undefined}
+                onClick={() => setOpenMobile(false)}
+              >
+                <Icon />
+                <span>{label}</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        );
+      })}
+    </SidebarMenu>
+  );
+}
+
+function ActiveNavMenu() {
+  return <NavMenu pathname={usePathname()} />;
+}
+
+export function AppSidebar() {
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader>
@@ -52,26 +84,10 @@ export function AppSidebar() {
       <SidebarContent>
         <SidebarGroup>
           <SidebarGroupContent>
-            <SidebarMenu>
-              {items.map(({ href, label, icon: Icon }) => (
-                <SidebarMenuItem key={href}>
-                  <SidebarMenuButton
-                    asChild
-                    isActive={pathname === href}
-                    tooltip={label}
-                  >
-                    <Link
-                      href={href}
-                      aria-current={pathname === href ? "page" : undefined}
-                      onClick={() => setOpenMobile(false)}
-                    >
-                      <Icon />
-                      <span>{label}</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
+            {/* The URL is unknown until request time on [id] routes. */}
+            <Suspense fallback={<NavMenu pathname={null} />}>
+              <ActiveNavMenu />
+            </Suspense>
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
